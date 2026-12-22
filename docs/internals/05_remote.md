@@ -76,3 +76,34 @@ through `/api/preview/tunnel` on the environment's own origin:
 - Remote servers outlive client releases. Clients negotiate features via advertised capabilities
   rather than assuming version parity. Process replacement uses the
   [update protocol](./07_server-updates.md).
+
+## Movable workspaces
+
+`t3 workspace` ([`workspaceHost/`](../../apps/server/src/workspaceHost/WorkspaceHost.ts)) runs an
+unmodified server in a container and moves its whole T3 home between one owner's machines. It moves
+the environment, not a thread: the identity, sessions and T3 Connect link go along, so clients see
+the same environment at the same address.
+
+- **One conditional write decides who runs it.** The bucket holds one ownership object per
+  workspace. No machine takes over because another is silent, and every launch first wins a new
+  claim. Running work continues while the bucket is unreachable.
+- **A copied or restored disk is refused only once it is older than the latest save.** Two copies
+  made after that save hold the same proof, and the first to start wins.
+- **We do not try to deliver a prompt exactly once.** An earlier design had a cloud service permit
+  every provider call. It cost native sessions, resume and direct connections. A crash is handled by
+  the server's ordinary recovery instead.
+- **A takeover drops the T3 Connect link** from the restored copy. The lost machine may still hold
+  the same tunnel, and Cloudflare would send clients to either one. Linking the new copy does not
+  replace that tunnel while the old link exists, so the owner removes the old link first.
+- **A takeover also renumbers events.** Both copies continue from the same event sequence, and a
+  client's cursor does not say which copy it came from. The restored copy starts at a number derived
+  from its claim's epoch, which no other copy can win, and marks everything before that as pruned.
+  Every client then takes a full snapshot.
+- **A deletion keeps the ownership object, marked `deleted`.** A missing object proves nothing, and
+  removing it is not a conditional write everywhere. The mark refuses every start and lets a repeated
+  command finish. Creating the name again makes a new workspace ID, which records, leases and saves
+  carry, so old files and old saves can never pass for the new workspace.
+- **No two machines may share a hostname.** restic treats a lock from its own hostname as dead when
+  that process ID is not running here, so one machine could unlock the other's upload.
+- **Link a workspace with `t3 connect --for`**, never by signing in inside it. A server that holds an
+  account sign-in deletes its tunnel on every stop, and the replacement takes minutes to reach.

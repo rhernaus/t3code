@@ -42,6 +42,7 @@ import type { connectCommand, statusCommand, upCommand } from "./cli/up.ts";
 import type { updateCommand } from "./cli/update.ts";
 import type { usageCommand } from "./cli/usage.ts";
 import type { workflowCommand } from "./cli/workflow.ts";
+import type { workspaceCommand } from "./cli/workspace.ts";
 import { isServerRunning } from "./cli/serverStop.ts";
 import { hasCloudPublicConfig } from "./cloud/hasCloudPublicConfig.ts";
 import { extendConnectionAttemptTimeout, keepOutboundFetchOnHttp1 } from "./outboundHttp.ts";
@@ -130,6 +131,7 @@ type LoadedCliSubcommand =
   | typeof feedbackCommand
   | typeof usageCommand
   | typeof workflowCommand
+  | typeof workspaceCommand
   | typeof upCommand
   | typeof statusCommand
   | typeof serviceCommand
@@ -245,6 +247,12 @@ function makeSubcommandEntries(
       name: "workflow",
       description: "Start, inspect and steer durable workflow runs on the running server.",
       load: () => import("./cli/workflow.ts").then((m) => m.workflowCommand),
+    },
+    {
+      name: "workspace",
+      description:
+        "Run T3 Code in containers that you can move between your machines. Linux only, early preview.",
+      load: () => import("./cli/workspace.ts").then((m) => m.workspaceCommand),
     },
     {
       name: "up",

@@ -1331,6 +1331,9 @@ importers:
       '@types/yauzl':
         specifier: ^3.4.0
         version: 3.4.0
+      aws4fetch:
+        specifier: 1.0.20
+        version: 1.0.20
       effect-acp:
         specifier: workspace:*
         version: link:../../packages/effect-acp

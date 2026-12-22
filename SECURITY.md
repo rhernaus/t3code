@@ -133,6 +133,9 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 
 ## Where enforcement lives
 
+- [Movable workspaces](docs/user/workspaces.md) trust every machine the owner adds. Each holds the same bucket
+  credentials and save key, so it can read, change or delete every workspace. Saves are encrypted
+  before upload and contain the T3 home's own keys and sessions, but not agent sign-ins.
 - Session issuance, pairing, token exchange: [`auth/http.ts`](apps/server/src/auth/http.ts), [`auth/EnvironmentAuth.ts`](apps/server/src/auth/EnvironmentAuth.ts), [`auth/dpop.ts`](apps/server/src/auth/dpop.ts)
 - Per-RPC scopes: [`auth/RpcAuthorization.ts`](apps/server/src/auth/RpcAuthorization.ts). It also enforces the scopes [`clientRpcPermissions.ts`](packages/contracts/src/clientRpcPermissions.ts) declares for client UI.
 - MCP: [`auth/McpOAuth.ts`](apps/server/src/auth/McpOAuth.ts), [`mcp/McpToolAccess.ts`](apps/server/src/mcp/McpToolAccess.ts), [`mcp/threadAccess.ts`](apps/server/src/mcp/threadAccess.ts), [`mcp/linkOrigin.ts`](apps/server/src/mcp/linkOrigin.ts)
